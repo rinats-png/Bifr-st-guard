@@ -30,6 +30,21 @@ jobs:
           printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk" "$sdk" >> "$GITHUB_ENV"
           printf '%s\n' "$sdk/cmdline-tools/latest/bin" "$sdk/platform-tools" "$sdk/emulator" >> "$GITHUB_PATH"
       - run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Build APK for installation
+        run: |
+          ./gradlew :app:assembleSideload
+          cp app/build/outputs/apk/sideload/app-sideload.apk Bifroest-Guard-0.2.0-Installieren.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Bifroest-Guard-0.2.0-Installieren.apk
+          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Bifroest-Guard-0.2.0-Installieren.apk)
+          if grep -Eq 'testOnly|application-debuggable' <<< "$badging"; then
+            echo 'Installations-APK must not be test-only or debuggable' >&2
+            exit 1
+          fi
+          grep -q "arm64-v8a" <<< "$badging"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bifroest-Guard-Installieren
+          path: Bifroest-Guard-0.2.0-Installieren.apk
       - name: Run Android instrumentation on API 35
         shell: bash
         run: |

@@ -17,7 +17,9 @@ JDK 17 und Android SDK 35 mit Build Tools 35.0.0 installieren. Android Studio ka
 adb install -t -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Die Debug-APK ist für ADB-Tests als testOnly markiert. Bestehende Installationen mit anderem Signaturschlüssel lassen sich nicht mit dieser APK überschreiben. Vor einer notwendigen Deinstallation ihre Löschregel und USB-Regel entfernen und Daten sichern.
+Für die Installation per Datei den Build `./gradlew :app:assembleSideload` verwenden. Die Datei `app/build/outputs/apk/sideload/app-sideload.apk` lässt sich mit dem Android-Paketinstaller öffnen. GitHub Actions stellt diesen Build separat unter `Bifroest-Guard-Installieren` bereit. Er ist mit einem Entwicklungsschlüssel signiert.
+
+Die Debug-APK ist für ADB-Tests als `testOnly` markiert. Die Anleitung zur Device-Owner-Einrichtung und ADB-Entfernung unten bezieht sich auf diesen Debug-Build. Bestehende Installationen mit anderem Signaturschlüssel lassen sich nicht überschreiben. Vor einer notwendigen Deinstallation die eigene Löschregel und USB-Regel entfernen und Tresordaten sichern.
 
 ## Schutz einrichten
 
