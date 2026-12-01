@@ -6,11 +6,11 @@ Datum: 1. Dezember 2026. Getestet wurde der neue native Android-Quellstand mit J
 |---|---|
 | Android-Build | :app:assembleDebug erfolgreich |
 | JVM-Tests | 14 bestanden, 0 fehlgeschlagen, 0 übersprungen |
-| Android-Lint | 0 Fehler, 12 Hinweise zu neueren Bibliotheken und Kotlin-Erweiterungen |
+| Android-Lint | 0 Fehler, 14 Hinweise zu neueren Bibliotheken und Kotlin-Erweiterungen |
 | APK | Signatur mit apksigner bestätigt. Paket de.security.sentinelguard, Version 0.2.0, minSdk 26, targetSdk 35, ohne Internetberechtigung |
-| App-Start und Maestro | Flow vorhanden. Kein laufendes Android-Testgerät oder Emulator verfügbar |
+| App-Start und Compose | Vier Instrumentierungstests auf dem Android-15-Emulator bestanden. Der separate Maestro-Flow wurde nicht ausgeführt |
 | Geräteadministrator, PIN, USB und Werksreset | Am physischen Gerät offen. Keine echte Löschregel aktiviert |
-| Tresor | Kryptografischer Export-/Import-Rundlauf in JVM geprüft. Dateiauswahl, Verhalten bei Abbruch und Wiederherstellung auf einem zweiten Android-Gerät offen |
+| Tresor | Kryptografischer Rundlauf in der JVM sowie Speichern und Wiederherstellen eines Archivs im Emulator geprüft. Dateiauswahl und Wiederherstellung auf zwei physischen Geräten offen |
 
 ## Defensive Quellcodeprüfung
 
@@ -23,3 +23,14 @@ Eine unabhängige Prüfung mit frischem Kontext untersuchte App-Komponenten, Rec
 - Beim Entfernen der Geräteverwaltung wird ein zuvor gespeicherter USB-Ausgangswert aufbewahrt. Wiederherstellung vor Entfernen der Verwaltung und tatsächlichen Zustand am Gerät prüfen.
 
 Für einen produktiven Einsatz sind Gerätetests, eine weitergehende Prüfung des Tresors und ein eigener Release-Signaturschlüssel offen.
+
+## Emulatorlauf nach Einrichtung der CI
+
+Getesteter Commit: `d59c2ed464d7f666f251e34eb9804cc2aac77174`. Android 15 (API 35), x86_64. Gradle meldet einen erfolgreichen Lauf von `:app:connectedDebugAndroidTest` für vier Tests:
+
+- App startet. Schutzstatus, geschützte Regeln und Ereignisse sind erreichbar.
+- Entreiß-, Sturz-, USB- und PIN-Simulationen reagieren wie erwartet.
+- Die Beispieldateien sind von der Oberfläche des gesperrten Tresors getrennt.
+- Android speichert und liest das verschlüsselte Archiv. Eine alte Revision überschreibt keine neuere Datei.
+
+Die beiden vorherigen CI-Läufe scheiterten bei der SDK-Einrichtung bzw. am Pfad des virtuellen Geräts. Der korrigierte Lauf führt die Tests aus und stellt Berichte und APK bereit. [GitHub-Actions-Lauf](https://github.com/rinats-png/Bifr-st-guard/actions/runs/46729439171)
