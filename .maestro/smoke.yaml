@@ -1,0 +1,19 @@
+appId: de.security.sentinelguard
+---
+- launchApp
+- assertVisible: "Bifröst Guard"
+- assertVisible: "Geräteschutz"
+- tapOn: "Labor"
+- assertVisible: "Schutzlabor"
+- tapOn: "Entreißen testen"
+- assertVisible: "Entreißen erkannt."
+- tapOn: "Schließen"
+- tapOn: "Testgerät sperren"
+- assertVisible: "Laden erlaubt, Daten blockiert"
+- tapOn: "Testgerät entsperren"
+- assertVisible: "Laden und Daten erlaubt"
+- scrollUntilVisible:
+    element: "Falsche Test-PIN eingeben"
+    direction: DOWN
+- tapOn: "Falsche Test-PIN eingeben"
+- assertVisible: "Test-Fehlversuche: 1. Keine Sperre angefordert."
